@@ -2,7 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { initHub } from "./features/hub/hub";
 import { initLyrics } from "./features/lyrics/lyrics";
 import { initMusic } from "./features/music/music";
+import { initPrayer, type PrayerController } from "./features/prayer/prayer";
 import { initTimer, phaseLabel } from "./features/timer/timer";
+import { initTodo } from "./features/todo/todo";
 import { errorText, formatClock, formatTime } from "./shared/format";
 import type { IslandView, MediaSnapshot, TimerSnapshot } from "./shared/types";
 
@@ -18,11 +20,15 @@ const viewHub = document.querySelector<HTMLElement>("#view-hub")!;
 const viewTimer = document.querySelector<HTMLElement>("#view-timer")!;
 const viewMusic = document.querySelector<HTMLElement>("#view-music")!;
 const viewLyrics = document.querySelector<HTMLElement>("#view-lyrics")!;
+const viewTodo = document.querySelector<HTMLElement>("#view-todo")!;
+const viewPrayer = document.querySelector<HTMLElement>("#view-prayer")!;
 const viewDock = document.querySelector<HTMLElement>("#view-dock")!;
 const dockHub = document.querySelector<HTMLButtonElement>("#dock-hub")!;
 const dockTimer = document.querySelector<HTMLButtonElement>("#dock-timer")!;
 const dockMusic = document.querySelector<HTMLButtonElement>("#dock-music")!;
 const dockLyrics = document.querySelector<HTMLButtonElement>("#dock-lyrics")!;
+const dockTodo = document.querySelector<HTMLButtonElement>("#dock-todo")!;
+const dockPrayer = document.querySelector<HTMLButtonElement>("#dock-prayer")!;
 
 let expanded = false;
 let activeView: IslandView = "hub";
@@ -31,6 +37,8 @@ let transitioning = false;
 let clockTimeout: number | undefined;
 let latestTimer: TimerSnapshot | undefined;
 let latestMedia: MediaSnapshot | undefined;
+let pendingTodos = 0;
+let prayerController: PrayerController | undefined;
 
 function waitForHeightTransition(): Promise<void> {
   return new Promise((resolve) => {
@@ -58,19 +66,30 @@ function waitForHeightTransition(): Promise<void> {
 
 function applyViewDom(view: IslandView): void {
   activeView = view;
-  island.classList.remove("is-view-hub", "is-view-timer", "is-view-music", "is-view-lyrics");
+  island.classList.remove(
+    "is-view-hub",
+    "is-view-timer",
+    "is-view-music",
+    "is-view-lyrics",
+    "is-view-todo",
+    "is-view-prayer",
+  );
   island.classList.add(`is-view-${view}`);
 
   viewHub.hidden = view !== "hub";
   viewTimer.hidden = view !== "timer";
   viewMusic.hidden = view !== "music";
   viewLyrics.hidden = view !== "lyrics";
+  viewTodo.hidden = view !== "todo";
+  viewPrayer.hidden = view !== "prayer";
 
   viewDock.hidden = view === "hub";
   dockHub.classList.toggle("is-active", view === "hub");
   dockTimer.classList.toggle("is-active", view === "timer");
   dockMusic.classList.toggle("is-active", view === "music");
   dockLyrics.classList.toggle("is-active", view === "lyrics");
+  dockTodo.classList.toggle("is-active", view === "todo");
+  dockPrayer.classList.toggle("is-active", view === "prayer");
 }
 
 function updateCompactBar(): void {
@@ -115,6 +134,15 @@ const hubController = initHub({
   },
 });
 
+function updateHubStatus(): void {
+  hubController.updateStatus(
+    latestTimer,
+    latestMedia,
+    pendingTodos,
+    prayerController?.getNextPrayerSummary() ?? null,
+  );
+}
+
 const timerController = initTimer({
   onBack: () => {
     void switchView("hub");
@@ -122,7 +150,7 @@ const timerController = initTimer({
   onStateChange: (snapshot) => {
     latestTimer = snapshot;
     updateCompactBar();
-    hubController.updateStatus(latestTimer, latestMedia);
+    updateHubStatus();
   },
 });
 
@@ -142,7 +170,7 @@ const musicController = initMusic({
   onStateChange: (snapshot) => {
     latestMedia = snapshot;
     updateCompactBar();
-    hubController.updateStatus(latestTimer, latestMedia);
+    updateHubStatus();
     lyricsController.setMediaSnapshot(snapshot);
   },
   onPositionChange: (positionMs) => {
@@ -150,10 +178,38 @@ const musicController = initMusic({
   },
 });
 
+const todoController = initTodo({
+  onBack: () => {
+    void switchView("hub");
+  },
+  onStateChange: (pending) => {
+    pendingTodos = pending;
+    updateHubStatus();
+  },
+});
+
+prayerController = initPrayer({
+  onBack: () => {
+    void switchView("hub");
+  },
+  onAdhanTrigger: () => {
+    if (expanded) {
+      void switchView("prayer");
+    }
+  },
+  onStateChange: () => {
+    updateHubStatus();
+  },
+});
+
+pendingTodos = todoController.getPendingCount();
+updateHubStatus();
+
 function updateClock(): void {
   const now = new Date();
   updateCompactBar();
   hubController.updateClock(now);
+  updateHubStatus();
 
   const millisecondsToNextMinute = 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds());
   clockTimeout = window.setTimeout(updateClock, millisecondsToNextMinute + 20);
@@ -168,6 +224,9 @@ async function switchView(nextView: IslandView): Promise<void> {
   applyViewDom(nextView);
   musicController.setViewActive(nextView === "music");
   lyricsController.setViewActive(nextView === "lyrics");
+  if (nextView === "todo") {
+    todoController.focusInput();
+  }
 
   try {
     await invoke("set_island_view", { expanded: true, view: nextView });
@@ -185,7 +244,12 @@ async function setExpanded(next: boolean): Promise<void> {
   timerController.setError();
 
   if (next) {
-    const initialView: IslandView = latestTimer?.phase === "completed" ? "timer" : lastView;
+    const initialView: IslandView =
+      latestTimer?.phase === "completed"
+        ? "timer"
+        : prayerController?.isAdhanPlaying()
+          ? "prayer"
+          : lastView;
     applyViewDom(initialView);
     musicController.setViewActive(initialView === "music");
     lyricsController.setViewActive(initialView === "lyrics");
@@ -201,6 +265,9 @@ async function setExpanded(next: boolean): Promise<void> {
         expanded = true;
       });
       await transitionFinished;
+      if (initialView === "todo") {
+        todoController.focusInput();
+      }
     } catch (error) {
       timerController.setError(errorText(error, "Island tidak dapat dibuka."));
     } finally {
@@ -220,7 +287,14 @@ async function setExpanded(next: boolean): Promise<void> {
   try {
     await waitForHeightTransition();
     expandedPanel.hidden = true;
-    island.classList.remove("is-view-hub", "is-view-timer", "is-view-music", "is-view-lyrics");
+    island.classList.remove(
+      "is-view-hub",
+      "is-view-timer",
+      "is-view-music",
+      "is-view-lyrics",
+      "is-view-todo",
+      "is-view-prayer",
+    );
     await invoke("set_island_view", { expanded: false, view: activeView });
   } catch (error) {
     timerController.setError(errorText(error, "Ukuran island tidak dapat dipulihkan."));
@@ -247,6 +321,14 @@ dockMusic.addEventListener("click", () => {
 
 dockLyrics.addEventListener("click", () => {
   void switchView("lyrics");
+});
+
+dockTodo.addEventListener("click", () => {
+  void switchView("todo");
+});
+
+dockPrayer.addEventListener("click", () => {
+  void switchView("prayer");
 });
 
 document.addEventListener("keydown", (event) => {

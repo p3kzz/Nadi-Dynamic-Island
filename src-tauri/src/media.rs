@@ -1,21 +1,12 @@
 use serde::{Deserialize, Serialize};
 use std::os::windows::process::CommandExt;
-use std::path::Path;
 use std::process::Command;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession, GlobalSystemMediaTransportControlsSessionManager,
     GlobalSystemMediaTransportControlsSessionPlaybackStatus,
 };
 use windows::Storage::Streams::DataReader;
-use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM};
-use windows::Win32::System::Threading::{
-    OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
-};
-use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindowThreadProcessId, IsWindowVisible, SW_MINIMIZE, ShowWindow,
-};
-use windows::core::{BOOL, PWSTR};
 
 const MAX_THUMBNAIL_BYTES: usize = 2 * 1024 * 1024;
 const TICKS_PER_SECOND: i64 = 10_000_000;
@@ -195,60 +186,6 @@ pub(crate) fn parse_plain_lines(raw: &str) -> Vec<LyricsLine> {
 pub(crate) fn is_spotify_aumid(aumid: &str) -> bool {
     let lower = aumid.to_ascii_lowercase();
     lower.contains("spotify.exe") || lower.contains("spotifyab.spotifymusic")
-}
-
-pub(crate) fn is_spotify_process_path(path: &str) -> bool {
-    Path::new(path)
-        .file_name()
-        .and_then(|name| name.to_str())
-        .is_some_and(|name| name.eq_ignore_ascii_case("spotify.exe"))
-}
-
-unsafe extern "system" fn minimize_spotify_window_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-    let is_visible = unsafe { IsWindowVisible(hwnd).as_bool() };
-    if !is_visible {
-        return BOOL(1);
-    }
-
-    let mut pid: u32 = 0;
-    unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
-    if pid == 0 {
-        return BOOL(1);
-    }
-
-    let Ok(handle) = (unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }) else {
-        return BOOL(1);
-    };
-
-    let mut buffer = [0u16; 260];
-    let mut len = buffer.len() as u32;
-    let queried = unsafe {
-        QueryFullProcessImageNameW(
-            handle,
-            PROCESS_NAME_WIN32,
-            PWSTR(buffer.as_mut_ptr()),
-            &mut len,
-        )
-    };
-    let _ = unsafe { CloseHandle(handle) };
-
-    if queried.is_ok() {
-        let image_path = String::from_utf16_lossy(&buffer[..len as usize]);
-        if is_spotify_process_path(&image_path) {
-            let _ = unsafe { ShowWindow(hwnd, SW_MINIMIZE) };
-            let minimized = unsafe { &mut *(lparam.0 as *mut bool) };
-            *minimized = true;
-        }
-    }
-
-    BOOL(1)
-}
-
-fn minimize_visible_spotify_windows() -> bool {
-    let mut minimized = false;
-    let lparam = LPARAM((&mut minimized as *mut bool) as isize);
-    let _ = unsafe { EnumWindows(Some(minimize_spotify_window_proc), lparam) };
-    minimized
 }
 
 pub(crate) fn encode_base64(bytes: &[u8]) -> String {
@@ -491,7 +428,7 @@ pub async fn media_previous() -> Result<MediaSnapshot, String> {
 }
 
 #[tauri::command]
-pub async fn open_and_minimize_spotify() -> Result<(), String> {
+pub fn open_spotify() -> Result<(), String> {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     Command::new("cmd")
@@ -499,17 +436,6 @@ pub async fn open_and_minimize_spotify() -> Result<(), String> {
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()
         .map_err(|error| format!("Gagal membuka Spotify: {error}"))?;
-
-    tauri::async_runtime::spawn_blocking(|| {
-        for _ in 0..20 {
-            std::thread::sleep(Duration::from_millis(250));
-            if minimize_visible_spotify_windows() {
-                break;
-            }
-        }
-    })
-    .await
-    .map_err(|error| error.to_string())?;
 
     Ok(())
 }
@@ -632,7 +558,7 @@ pub async fn get_lyrics(
 mod tests {
     use super::{
         LyricsLine, TICKS_PER_SECOND, compute_timeline_seconds, encode_base64, is_spotify_aumid,
-        is_spotify_process_path, parse_lrc_lines, parse_plain_lines, to_data_url,
+        parse_lrc_lines, parse_plain_lines, to_data_url,
     };
 
     #[test]
@@ -658,15 +584,6 @@ mod tests {
             to_data_url("image/jpeg", b"abc"),
             Some("data:image/jpeg;base64,YWJj".to_string())
         );
-    }
-
-    #[test]
-    fn matches_spotify_executable_paths() {
-        assert!(is_spotify_process_path(
-            "C:\\Users\\User\\AppData\\Roaming\\Spotify\\Spotify.exe"
-        ));
-        assert!(is_spotify_process_path("spotify.exe"));
-        assert!(!is_spotify_process_path("C:\\Windows\\System32\\cmd.exe"));
     }
 
     #[test]

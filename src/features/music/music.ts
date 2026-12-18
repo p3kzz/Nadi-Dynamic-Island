@@ -272,10 +272,10 @@ export function initMusic(options: MusicOptions): MusicController {
     launchingSpotify = true;
     openSpotifyButton.disabled = true;
     setError();
-    setNote("Membuka Spotify di background...");
+    setNote("Membuka Spotify...");
 
     try {
-      await invoke("open_and_minimize_spotify");
+      await invoke("open_spotify");
       window.setTimeout(() => {
         void refresh();
       }, 1000);

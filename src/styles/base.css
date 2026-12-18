@@ -79,6 +79,16 @@ button {
   height: 332px;
 }
 
+.island.is-expanded.is-view-todo {
+  width: 340px;
+  height: 340px;
+}
+
+.island.is-expanded.is-view-prayer {
+  width: 340px;
+  height: 306px;
+}
+
 .island-toggle {
   display: flex;
   align-items: center;

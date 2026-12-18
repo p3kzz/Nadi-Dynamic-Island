@@ -1,4 +1,5 @@
 mod media;
+mod prayer;
 mod timer;
 
 use std::sync::Mutex;
@@ -10,6 +11,8 @@ const HUB_HEIGHT: f64 = 178.0;
 const TIMER_HEIGHT: f64 = 450.0;
 const MUSIC_HEIGHT: f64 = 302.0;
 const LYRICS_HEIGHT: f64 = 348.0;
+const TODO_HEIGHT: f64 = 356.0;
+const PRAYER_HEIGHT: f64 = 322.0;
 const TOP_MARGIN: f64 = 12.0;
 
 fn island_size(expanded: bool, view: &str) -> (f64, f64) {
@@ -21,6 +24,8 @@ fn island_size(expanded: bool, view: &str) -> (f64, f64) {
         "timer" => (WINDOW_WIDTH, TIMER_HEIGHT),
         "music" => (WINDOW_WIDTH, MUSIC_HEIGHT),
         "lyrics" => (WINDOW_WIDTH, LYRICS_HEIGHT),
+        "todo" => (WINDOW_WIDTH, TODO_HEIGHT),
+        "prayer" => (WINDOW_WIDTH, PRAYER_HEIGHT),
         _ => (WINDOW_WIDTH, HUB_HEIGHT),
     }
 }
@@ -52,37 +57,8 @@ fn set_island_view(window: WebviewWindow, expanded: bool, view: String) -> Resul
 }
 
 pub fn run() {
-    let mut builder = tauri::Builder::default().plugin(tauri_plugin_notification::init());
-
-    #[cfg(desktop)]
-    {
-        use tauri_plugin_global_shortcut::{Code, Modifiers, ShortcutState};
-
-        builder = builder.plugin(
-            tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, shortcut, event| {
-                    if event.state() != ShortcutState::Pressed {
-                        return;
-                    }
-
-                    if shortcut.matches(Modifiers::CONTROL | Modifiers::SHIFT, Code::KeyN) {
-                        if let Some(main_window) = app.get_webview_window("main") {
-                            if main_window.is_visible().unwrap_or(false) {
-                                let _ = main_window.hide();
-                            } else {
-                                let _ = main_window.show();
-                                let _ = main_window.set_focus();
-                            }
-                        }
-                    } else if shortcut.matches(Modifiers::CONTROL | Modifiers::SHIFT, Code::KeyQ) {
-                        app.exit(0);
-                    }
-                })
-                .build(),
-        );
-    }
-
-    builder
+    tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .manage(Mutex::new(timer::FocusTimer::default()))
         .invoke_handler(tauri::generate_handler![
             timer::get_timer_state,
@@ -96,8 +72,9 @@ pub fn run() {
             media::media_play_pause,
             media::media_next,
             media::media_previous,
-            media::open_and_minimize_spotify,
+            media::open_spotify,
             media::get_lyrics,
+            prayer::get_prayer_times,
             set_island_view
         ])
         .setup(|app| {
@@ -106,23 +83,6 @@ pub fn run() {
             })?;
             window.set_size(LogicalSize::new(WINDOW_WIDTH, COMPACT_HEIGHT))?;
             position_island(&window)?;
-
-            #[cfg(desktop)]
-            {
-                use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
-
-                let toggle_shortcut =
-                    Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyN);
-                let quit_shortcut =
-                    Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyQ);
-
-                if let Err(error) = app.global_shortcut().register(toggle_shortcut) {
-                    eprintln!("Failed to register Ctrl+Shift+N shortcut: {error}");
-                }
-                if let Err(error) = app.global_shortcut().register(quit_shortcut) {
-                    eprintln!("Failed to register Ctrl+Shift+Q shortcut: {error}");
-                }
-            }
 
             Ok(())
         })

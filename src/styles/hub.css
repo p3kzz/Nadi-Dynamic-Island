@@ -86,7 +86,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: 16px;
 }
 
 .hub-action {

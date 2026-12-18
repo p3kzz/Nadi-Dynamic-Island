@@ -1,4 +1,10 @@
-export type IslandView = "hub" | "timer" | "music" | "lyrics";
+export type IslandView = "hub" | "timer" | "music" | "lyrics" | "todo" | "prayer";
+
+export interface TodoItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
 
 export type TimerPhase = "ready" | "running" | "paused" | "completed";
 export type TimerMode = "focus" | "break";
@@ -47,4 +53,16 @@ export interface LyricsSnapshot {
   artist_name: string;
   lines: LyricsLine[];
   message: string | null;
+}
+
+export interface PrayerTimeEntry {
+  key: string;
+  label: string;
+  time: string;
+}
+
+export interface PrayerTimesSnapshot {
+  city: string;
+  date_key: string;
+  timings: PrayerTimeEntry[];
 }

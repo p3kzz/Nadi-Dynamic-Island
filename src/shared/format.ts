@@ -7,8 +7,9 @@ export function formatTime(seconds: number): string {
 
 export function formatClock(date: Date): string {
   return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   }).format(date);
 }
 

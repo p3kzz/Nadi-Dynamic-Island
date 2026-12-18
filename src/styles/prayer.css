@@ -1,0 +1,335 @@
+.view-prayer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.prayer-header {
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+}
+
+.prayer-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prayer-adhan-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  background: #171b1d;
+  color: #9ea7ae;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.prayer-adhan-toggle:hover {
+  border-color: rgb(255 255 255 / 20%);
+  background: #202629;
+  color: #e8ebee;
+}
+
+.prayer-adhan-toggle[aria-pressed="true"] {
+  border-color: rgb(125 226 189 / 34%);
+  background: rgb(125 226 189 / 14%);
+  color: #9de8d1;
+}
+
+.prayer-adhan-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #5f6970;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.prayer-adhan-toggle[aria-pressed="true"] .prayer-adhan-dot {
+  background: #8be7c4;
+  box-shadow: 0 0 6px rgb(139 231 196 / 60%);
+}
+
+.prayer-city-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex: 0 0 auto;
+}
+
+.prayer-city-wrap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid #30383a;
+  border-radius: 9px;
+  background: #171b1d;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.prayer-city-wrap:focus-within {
+  border-color: #9de8d1;
+  background: #1b2123;
+  box-shadow: 0 0 0 2px rgb(157 232 209 / 18%);
+}
+
+.prayer-city-wrap input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f5f7fa;
+  font: inherit;
+  font-size: 11px;
+}
+
+.prayer-city-wrap input::placeholder {
+  color: #7d878f;
+}
+
+.prayer-city-wrap input:focus,
+.prayer-city-wrap input:focus-visible {
+  outline: none;
+}
+
+.prayer-city-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid rgb(157 232 209 / 32%);
+  border-radius: 9px;
+  background: rgb(157 232 209 / 14%);
+  color: #9de8d1;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.prayer-city-save:hover {
+  border-color: rgb(157 232 209 / 55%);
+  background: rgb(157 232 209 / 22%);
+}
+
+.prayer-city-save:active {
+  transform: scale(0.96);
+}
+
+.prayer-next-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgb(139 231 196 / 32%);
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at top right, rgb(139 231 196 / 18%), transparent 62%),
+    linear-gradient(135deg, rgb(28 38 35 / 95%), rgb(19 24 25 / 95%));
+  box-shadow: 0 6px 16px rgb(0 0 0 / 24%);
+  flex: 0 0 auto;
+}
+
+.prayer-next-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prayer-next-label {
+  color: #9de8d1;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.prayer-next-name {
+  overflow: hidden;
+  color: #f5f7fa;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prayer-next-countdown {
+  padding: 4px 9px;
+  border: 1px solid rgb(139 231 196 / 26%);
+  border-radius: 999px;
+  background: rgb(139 231 196 / 10%);
+  color: #a8f2d8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  flex: 0 0 auto;
+}
+
+.prayer-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 0 0 auto;
+}
+
+.prayer-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: 10px;
+  background: #161a1c;
+  text-align: center;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.prayer-row.is-next {
+  border-color: rgb(139 231 196 / 48%);
+  background: linear-gradient(180deg, rgb(139 231 196 / 18%), rgb(139 231 196 / 6%));
+  box-shadow: 0 4px 12px rgb(139 231 196 / 10%);
+}
+
+.prayer-row.is-passed {
+  opacity: 0.48;
+}
+
+.prayer-name {
+  color: #9ea7ae;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.prayer-row.is-next .prayer-name {
+  color: #9de8d1;
+  font-weight: 700;
+}
+
+.prayer-time {
+  color: #e8ebee;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-row.is-next .prayer-time {
+  color: #ffffff;
+}
+
+.prayer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex: 0 0 auto;
+}
+
+.prayer-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 999px;
+  background: #171b1d;
+  color: #d7dcdf;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.prayer-action-btn:hover {
+  border-color: rgb(255 255 255 / 18%);
+  background: #22282b;
+  color: #f5f7fa;
+}
+
+.prayer-action-btn:active {
+  transform: scale(0.97);
+}
+
+.prayer-action-btn.is-danger {
+  border-color: rgb(255 154 154 / 35%);
+  background: rgb(255 154 154 / 14%);
+  color: #ffadad;
+}
+
+.prayer-action-btn.is-danger:hover {
+  border-color: rgb(255 154 154 / 55%);
+  background: rgb(255 154 154 / 22%);
+  color: #ffd0d0;
+}
+
+.prayer-note,
+.prayer-error {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.prayer-note {
+  color: #d7c58e;
+}
+
+.prayer-error {
+  color: #ff9a9a;
+}
+
+.prayer-adhan-toggle:focus-visible,
+.prayer-city-save:focus-visible,
+.prayer-action-btn:focus-visible {
+  outline: 2px solid #9de8d1;
+  outline-offset: 2px;
+}

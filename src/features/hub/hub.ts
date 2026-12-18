@@ -4,7 +4,12 @@ import { phaseLabel } from "../timer/timer";
 
 export interface HubController {
   updateClock: (now: Date) => void;
-  updateStatus: (timer?: TimerSnapshot, media?: MediaSnapshot) => void;
+  updateStatus: (
+    timer?: TimerSnapshot,
+    media?: MediaSnapshot,
+    pendingTodos?: number,
+    nextPrayerSummary?: string | null,
+  ) => void;
 }
 
 interface HubOptions {
@@ -19,6 +24,8 @@ export function initHub(options: HubOptions): HubController {
   const hubClose = document.querySelector<HTMLButtonElement>("#hub-close")!;
   const openTimerButton = document.querySelector<HTMLButtonElement>("#hub-open-timer")!;
   const openMusicButton = document.querySelector<HTMLButtonElement>("#hub-open-music")!;
+  const openTodoButton = document.querySelector<HTMLButtonElement>("#hub-open-todo")!;
+  const openPrayerButton = document.querySelector<HTMLButtonElement>("#hub-open-prayer")!;
 
   openTimerButton.addEventListener("click", () => {
     options.onOpenView("timer");
@@ -26,6 +33,14 @@ export function initHub(options: HubOptions): HubController {
 
   openMusicButton.addEventListener("click", () => {
     options.onOpenView("music");
+  });
+
+  openTodoButton.addEventListener("click", () => {
+    options.onOpenView("todo");
+  });
+
+  openPrayerButton.addEventListener("click", () => {
+    options.onOpenView("prayer");
   });
 
   hubClose.addEventListener("click", () => {
@@ -37,7 +52,12 @@ export function initHub(options: HubOptions): HubController {
     hubDate.textContent = formatDate(now);
   }
 
-  function updateStatus(timer?: TimerSnapshot, media?: MediaSnapshot): void {
+  function updateStatus(
+    timer?: TimerSnapshot,
+    media?: MediaSnapshot,
+    pendingTodos = 0,
+    nextPrayerSummary: string | null = null,
+  ): void {
     if (timer && timer.phase !== "ready") {
       const label = phaseLabel(timer);
       const time = timer.phase === "completed" ? "00:00" : formatTime(timer.remaining_seconds);
@@ -48,6 +68,18 @@ export function initHub(options: HubOptions): HubController {
 
     if (media && media.available && media.status === "playing") {
       hubStatus.textContent = media.title ? `♪ ${media.title}` : "♪ Spotify";
+      hubStatus.hidden = false;
+      return;
+    }
+
+    if (pendingTodos > 0) {
+      hubStatus.textContent = `${pendingTodos} tugas`;
+      hubStatus.hidden = false;
+      return;
+    }
+
+    if (nextPrayerSummary) {
+      hubStatus.textContent = nextPrayerSummary;
       hubStatus.hidden = false;
       return;
     }

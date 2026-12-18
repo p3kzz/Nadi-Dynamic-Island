@@ -127,6 +127,59 @@
                 </span>
                 <span class="hub-action-label">Musik</span>
               </button>
+
+              <button
+                id="hub-open-todo"
+                class="hub-action"
+                type="button"
+                aria-label="Buka Daftar Tugas"
+              >
+                <span class="hub-action-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="m4.5 7 1.3 1.3L8.2 5.8M4.5 12l1.3 1.3 2.4-2.5M4.5 17l1.3 1.3 2.4-2.5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M11 7h8.5M11 12h8.5M11 17h8.5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="hub-action-label">Tugas</span>
+              </button>
+
+              <button
+                id="hub-open-prayer"
+                class="hub-action"
+                type="button"
+                aria-label="Buka Jadwal Sholat"
+              >
+                <span class="hub-action-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M15.8 16.5A6.5 6.5 0 0 1 9.5 5.2a6.8 6.8 0 1 0 9.3 9.3 6.4 6.4 0 0 1-3 2Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="m16.5 5.5.6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.2.7.2-1.4-1-1 1.4-.2.6-1.3Z"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span class="hub-action-label">Sholat</span>
+              </button>
             </nav>
           </section>
 
@@ -379,6 +432,159 @@
             </div>
           </section>
 
+          <section
+            id="view-todo"
+            class="view view-todo"
+            data-view="todo"
+            aria-label="Daftar Tugas"
+            hidden
+          >
+            <div class="view-header todo-header">
+              <button
+                id="todo-back"
+                class="back-button"
+                type="button"
+                aria-label="Kembali ke Hub"
+              >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.5 5.5 8l4.5 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Kembali</span>
+              </button>
+              <h2 class="view-title">Tugas</h2>
+              <div class="todo-header-right">
+                <span id="todo-count" class="todo-count" aria-live="polite">0/0</span>
+                <button
+                  id="todo-clear"
+                  class="todo-clear"
+                  type="button"
+                  hidden
+                >
+                  Bersihkan
+                </button>
+              </div>
+            </div>
+
+            <form id="todo-form" class="todo-form">
+              <div class="todo-input-wrap">
+                <input
+                  id="todo-input"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Tambah tugas baru..."
+                  aria-label="Tambah tugas baru"
+                  autocomplete="off"
+                />
+              </div>
+              <button
+                id="todo-add"
+                class="todo-add"
+                type="submit"
+                aria-label="Tambah tugas"
+                title="Tambah"
+              >
+                +
+              </button>
+            </form>
+
+            <div id="todo-list-wrap" class="todo-list-wrap">
+              <ul id="todo-list" class="todo-list"></ul>
+              <p id="todo-empty" class="todo-empty" hidden>
+                Belum ada tugas. Tulis tugas pertamamu di atas.
+              </p>
+            </div>
+          </section>
+
+          <section
+            id="view-prayer"
+            class="view view-prayer"
+            data-view="prayer"
+            aria-label="Jadwal Sholat"
+            hidden
+          >
+            <div class="view-header prayer-header">
+              <button
+                id="prayer-back"
+                class="back-button"
+                type="button"
+                aria-label="Kembali ke Hub"
+              >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.5 5.5 8l4.5 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Kembali</span>
+              </button>
+              <h2 class="view-title">Sholat</h2>
+              <div class="prayer-header-right">
+                <button
+                  id="prayer-adhan-toggle"
+                  class="prayer-adhan-toggle"
+                  type="button"
+                  aria-pressed="true"
+                  aria-label="Suara adzan otomatis"
+                >
+                  <span class="prayer-adhan-dot" aria-hidden="true"></span>
+                  <span>Adzan</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="prayer-city-form" class="prayer-city-form">
+              <div class="prayer-city-wrap">
+                <input
+                  id="prayer-city-input"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Kota (mis. Jakarta)"
+                  aria-label="Kota jadwal sholat"
+                  autocomplete="off"
+                />
+              </div>
+              <button id="prayer-city-save" class="prayer-city-save" type="submit">
+                Ubah
+              </button>
+            </form>
+
+            <div id="prayer-next-card" class="prayer-next-card">
+              <div class="prayer-next-meta">
+                <span class="prayer-next-label">Berikutnya</span>
+                <span id="prayer-next-name" class="prayer-next-name">Memuat...</span>
+              </div>
+              <span id="prayer-next-countdown" class="prayer-next-countdown">--:--:--</span>
+            </div>
+
+            <ul id="prayer-list" class="prayer-list" aria-label="Daftar 5 waktu sholat"></ul>
+
+            <div class="prayer-actions">
+              <button id="prayer-test-adhan" class="prayer-action-btn" type="button">
+                Tes Adzan
+              </button>
+              <button
+                id="prayer-stop-adhan"
+                class="prayer-action-btn is-danger"
+                type="button"
+                hidden
+              >
+                Hentikan Adzan
+              </button>
+            </div>
+
+            <p id="prayer-note" class="prayer-note" role="status" aria-live="polite" hidden></p>
+            <p id="prayer-error" class="prayer-error" role="alert" hidden></p>
+          </section>
+
           <nav id="view-dock" class="view-dock" aria-label="Navigasi cepat" hidden>
             <button
               id="dock-hub"
@@ -444,6 +650,46 @@
                   stroke="currentColor"
                   stroke-width="1.4"
                   stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              id="dock-todo"
+              class="dock-button"
+              type="button"
+              aria-label="Tugas"
+              title="Tugas"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M2.5 4.5 3.7 5.7 5.7 3.5M2.5 8.2 3.7 9.4 5.7 7.2M2.5 11.9 3.7 13.1 5.7 10.9"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M7.5 4.6h6M7.5 8.3h6M7.5 12h6"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              id="dock-prayer"
+              class="dock-button"
+              type="button"
+              aria-label="Sholat"
+              title="Sholat"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M11 11.4A4.6 4.6 0 0 1 6.6 3.2a4.8 4.8 0 1 0 6.2 6.2 4.5 4.5 0 0 1-1.8 2Z"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                 />
               </svg>
             </button>
