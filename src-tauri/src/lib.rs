@@ -12,7 +12,7 @@ const TIMER_HEIGHT: f64 = 450.0;
 const MUSIC_HEIGHT: f64 = 302.0;
 const LYRICS_HEIGHT: f64 = 348.0;
 const TODO_HEIGHT: f64 = 356.0;
-const PRAYER_HEIGHT: f64 = 322.0;
+const PRAYER_HEIGHT: f64 = 330.0;
 const TOP_MARGIN: f64 = 12.0;
 
 fn island_size(expanded: bool, view: &str) -> (f64, f64) {

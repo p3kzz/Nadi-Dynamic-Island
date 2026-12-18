@@ -163,7 +163,7 @@ export function initPrayer(options: PrayerOptions): PrayerController {
   const nextNameEl = document.querySelector<HTMLElement>("#prayer-next-name")!;
   const nextCountdownEl = document.querySelector<HTMLElement>("#prayer-next-countdown")!;
   const prayerListEl = document.querySelector<HTMLUListElement>("#prayer-list")!;
-  const testAdhanButton = document.querySelector<HTMLButtonElement>("#prayer-test-adhan")!;
+  const prayerActionsEl = document.querySelector<HTMLElement>("#prayer-actions")!;
   const stopAdhanButton = document.querySelector<HTMLButtonElement>("#prayer-stop-adhan")!;
   const noteEl = document.querySelector<HTMLElement>("#prayer-note")!;
   const errorEl = document.querySelector<HTMLElement>("#prayer-error")!;
@@ -208,7 +208,7 @@ export function initPrayer(options: PrayerOptions): PrayerController {
   }
 
   function syncAdhanButtonsUi(): void {
-    testAdhanButton.hidden = adhanPlaying;
+    prayerActionsEl.hidden = !adhanPlaying;
     stopAdhanButton.hidden = !adhanPlaying;
   }
 
@@ -414,10 +414,6 @@ export function initPrayer(options: PrayerOptions): PrayerController {
   cityForm.addEventListener("submit", (event) => {
     event.preventDefault();
     void fetchPrayerTimes(cityInput.value);
-  });
-
-  testAdhanButton.addEventListener("click", () => {
-    void startAdhanAudio("Memutar tes adzan...");
   });
 
   stopAdhanButton.addEventListener("click", () => {
