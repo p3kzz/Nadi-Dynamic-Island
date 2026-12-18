@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="transparent" />
+    <title>Nadi</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <main class="island-shell">
+      <section id="island" class="island" aria-label="Nadi">
+        <button
+          id="island-toggle"
+          class="island-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="expanded-panel"
+          aria-label="Buka Pomodoro"
+        >
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="11" fill="#1b2b25" />
+            <path
+              d="M4.5 12h4l2-4 3.2 8 2.2-4h3.5"
+              fill="none"
+              stroke="#8be7c4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.7"
+            />
+            <circle cx="18.2" cy="6.6" r="1.5" fill="#f2c66d" />
+          </svg>
+          <span id="compact-copy" class="compact-copy" hidden>
+            <span id="compact-phase" class="compact-phase"></span>
+          </span>
+          <span id="compact-time" class="compact-time" aria-live="off">--:--</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+
+        <span
+          class="drag-handle"
+          data-tauri-drag-region
+          title="Seret untuk memindahkan"
+          aria-hidden="true"
+        ></span>
+
+        <div id="expanded-panel" class="expanded-panel" aria-hidden="true" hidden>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PILIHAN TIMER</p>
+              <h1 id="panel-title">Pomodoro</h1>
+            </div>
+            <span id="phase-badge" class="phase-badge">SIAP</span>
+          </div>
+
+          <div class="duration-controls" aria-label="Atur durasi Pomodoro">
+            <label class="duration-field">
+              <span>Fokus</span>
+              <span class="input-with-unit">
+                <input id="focus-duration" type="number" min="1" max="120" step="1" value="25" />
+                <span>menit</span>
+              </span>
+            </label>
+            <label class="duration-field">
+              <span>Istirahat</span>
+              <span class="input-with-unit">
+                <input id="break-duration" type="number" min="1" max="30" step="1" value="5" />
+                <span>menit</span>
+              </span>
+            </label>
+          </div>
+
+          <p id="timer-time" class="timer-time" aria-label="Sisa waktu">25:00</p>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Progres sesi"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span id="progress-value" class="progress-value"></span>
+          </div>
+          <p id="timer-message" class="timer-message" aria-live="polite">
+            Fokus 25 menit, istirahat 5 menit.
+          </p>
+
+          <div class="timer-actions">
+            <button id="timer-primary" class="button button-primary" type="button">
+              Mulai fokus
+            </button>
+            <button id="timer-secondary" class="button button-secondary" type="button" hidden>
+              Reset
+            </button>
+          </div>
+
+          <label class="sound-setting">
+            <input id="sound-enabled" type="checkbox" checked />
+            <span>Bunyi saat sesi selesai</span>
+          </label>
+          <p id="timer-note" class="timer-note" role="status" hidden></p>
+          <p id="app-error" class="app-error" role="alert" hidden></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

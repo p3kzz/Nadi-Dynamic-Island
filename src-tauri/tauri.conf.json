@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nadi",
+  "version": "0.1.0",
+  "identifier": "com.personal.dynamicisland",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+          "label": "main",
+          "title": "Nadi",
+          "width": 320,
+          "height": 72,
+          "center": false,
+          "focus": false,
+          "resizable": false,
+          "decorations": false,
+          "transparent": true,
+          "shadow": false,
+          "alwaysOnTop": true,
+          "skipTaskbar": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "nsis",
+    "icon": [
+      "icons/nadi/32x32.png",
+      "icons/nadi/128x128.png",
+      "icons/nadi/128x128@2x.png",
+      "icons/nadi/icon.icns",
+      "icons/nadi/icon.ico"
+    ]
+  }
+}
