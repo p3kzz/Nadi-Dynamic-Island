@@ -1,0 +1,138 @@
+.view-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hub-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hub-datetime {
+  min-width: 0;
+}
+
+.hub-clock {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.hub-date {
+  margin: 2px 0 0;
+  color: #9ea7ae;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.hub-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.hub-status {
+  max-width: 112px;
+  overflow: hidden;
+  padding: 4px 8px;
+  border: 1px solid rgb(125 226 189 / 24%);
+  border-radius: 999px;
+  background: rgb(125 226 189 / 10%);
+  color: #9de8d1;
+  font-size: 10px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hub-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 999px;
+  background: #171b1d;
+  color: #a7afb5;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.hub-close:hover {
+  border-color: rgb(255 255 255 / 18%);
+  background: #23292c;
+  color: #f5f7fa;
+}
+
+.hub-close svg {
+  width: 12px;
+  height: 12px;
+}
+
+.hub-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.hub-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hub-action-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 999px;
+  background: #171b1d;
+  color: #9de8d1;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.hub-action:hover .hub-action-circle {
+  border-color: rgb(157 232 209 / 45%);
+  background: #1f2729;
+  transform: translateY(-1px);
+}
+
+.hub-action:active .hub-action-circle {
+  transform: scale(0.96);
+}
+
+.hub-action-circle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hub-action-label {
+  color: #d7dcdf;
+  font-size: 11px;
+  font-weight: 600;
+}

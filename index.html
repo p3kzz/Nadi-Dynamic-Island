@@ -18,7 +18,7 @@
           type="button"
           aria-expanded="false"
           aria-controls="expanded-panel"
-          aria-label="Buka Pomodoro"
+          aria-label="Buka Nadi Hub"
         >
           <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="11" fill="#1b2b25" />
@@ -35,6 +35,13 @@
           <span id="compact-copy" class="compact-copy" hidden>
             <span id="compact-phase" class="compact-phase"></span>
           </span>
+          <span
+            id="compact-music-dot"
+            class="compact-music-dot"
+            title="Musik aktif"
+            aria-hidden="true"
+            hidden
+          ></span>
           <span id="compact-time" class="compact-time" aria-live="off">--:--</span>
           <span class="chevron" aria-hidden="true"></span>
         </button>
@@ -47,61 +54,400 @@
         ></span>
 
         <div id="expanded-panel" class="expanded-panel" aria-hidden="true" hidden>
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">PILIHAN TIMER</p>
-              <h1 id="panel-title">Pomodoro</h1>
+          <section id="view-hub" class="view-panel view-hub" data-view="hub" aria-label="Launcher Hub">
+            <div class="hub-header">
+              <div class="hub-datetime">
+                <p id="hub-clock" class="hub-clock">--:--</p>
+                <p id="hub-date" class="hub-date">--</p>
+              </div>
+              <div class="hub-header-right">
+                <span id="hub-status" class="hub-status" hidden></span>
+                <button
+                  id="hub-close"
+                  class="hub-close"
+                  type="button"
+                  aria-label="Perkecil Nadi"
+                  title="Tutup"
+                >
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 4l8 8M12 4l-8 8"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
-            <span id="phase-badge" class="phase-badge">SIAP</span>
-          </div>
 
-          <div class="duration-controls" aria-label="Atur durasi Pomodoro">
-            <label class="duration-field">
-              <span>Fokus</span>
-              <span class="input-with-unit">
-                <input id="focus-duration" type="number" min="1" max="120" step="1" value="25" />
-                <span>menit</span>
-              </span>
-            </label>
-            <label class="duration-field">
-              <span>Istirahat</span>
-              <span class="input-with-unit">
-                <input id="break-duration" type="number" min="1" max="30" step="1" value="5" />
-                <span>menit</span>
-              </span>
-            </label>
-          </div>
+            <nav class="hub-actions" aria-label="Menu fitur">
+              <button
+                id="hub-open-timer"
+                class="hub-action"
+                type="button"
+                aria-label="Buka Timer Pomodoro"
+              >
+                <span class="hub-action-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="1.8" />
+                    <path
+                      d="M12 9v4l2.5 1.5M9.5 3h5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span class="hub-action-label">Timer</span>
+              </button>
 
-          <p id="timer-time" class="timer-time" aria-label="Sisa waktu">25:00</p>
-          <div
-            class="progress-track"
-            role="progressbar"
-            aria-label="Progres sesi"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
+              <button
+                id="hub-open-music"
+                class="hub-action"
+                type="button"
+                aria-label="Buka Pemutar Musik Spotify"
+              >
+                <span class="hub-action-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <path
+                      d="M9 17.5V6.8l10-2.3v11"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span class="hub-action-label">Musik</span>
+              </button>
+            </nav>
+          </section>
+
+          <section
+            id="view-timer"
+            class="view-panel view-timer"
+            data-view="timer"
+            aria-label="Pomodoro Timer"
+            hidden
           >
-            <span id="progress-value" class="progress-value"></span>
-          </div>
-          <p id="timer-message" class="timer-message" aria-live="polite">
-            Fokus 25 menit, istirahat 5 menit.
-          </p>
+            <div class="view-header">
+              <button
+                id="timer-back"
+                class="back-button"
+                type="button"
+                aria-label="Kembali ke Hub"
+              >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.5 5.5 8l4.5 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Kembali</span>
+              </button>
+            </div>
 
-          <div class="timer-actions">
-            <button id="timer-primary" class="button button-primary" type="button">
-              Mulai fokus
-            </button>
-            <button id="timer-secondary" class="button button-secondary" type="button" hidden>
-              Reset
-            </button>
-          </div>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PILIHAN TIMER</p>
+                <h1 id="panel-title">Pomodoro</h1>
+              </div>
+              <span id="phase-badge" class="phase-badge">SIAP</span>
+            </div>
 
-          <label class="sound-setting">
-            <input id="sound-enabled" type="checkbox" checked />
-            <span>Bunyi saat sesi selesai</span>
-          </label>
-          <p id="timer-note" class="timer-note" role="status" hidden></p>
-          <p id="app-error" class="app-error" role="alert" hidden></p>
+            <div class="duration-controls" aria-label="Atur durasi Pomodoro">
+              <label class="duration-field">
+                <span>Fokus</span>
+                <span class="input-with-unit">
+                  <input id="focus-duration" type="number" min="1" max="120" step="1" value="25" />
+                  <span>menit</span>
+                </span>
+              </label>
+              <label class="duration-field">
+                <span>Istirahat</span>
+                <span class="input-with-unit">
+                  <input id="break-duration" type="number" min="1" max="30" step="1" value="5" />
+                  <span>menit</span>
+                </span>
+              </label>
+            </div>
+
+            <p id="timer-time" class="timer-time" aria-label="Sisa waktu">25:00</p>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Progres sesi"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span id="progress-value" class="progress-value"></span>
+            </div>
+            <p id="timer-message" class="timer-message" aria-live="polite">
+              Fokus 25 menit, istirahat 5 menit.
+            </p>
+
+            <div class="timer-actions">
+              <button id="timer-primary" class="button button-primary" type="button">
+                Mulai fokus
+              </button>
+              <button id="timer-secondary" class="button button-secondary" type="button" hidden>
+                Reset
+              </button>
+            </div>
+
+            <label class="sound-setting">
+              <input id="sound-enabled" type="checkbox" checked />
+              <span>Bunyi saat sesi selesai</span>
+            </label>
+            <p id="timer-note" class="timer-note" role="status" hidden></p>
+            <p id="app-error" class="app-error" role="alert" hidden></p>
+          </section>
+
+          <section
+            id="view-music"
+            class="view-panel view-music"
+            data-view="music"
+            aria-label="Pemutar Musik Spotify"
+            hidden
+          >
+            <div class="view-header music-header">
+              <button
+                id="music-back"
+                class="back-button"
+                type="button"
+                aria-label="Kembali ke Hub"
+              >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.5 5.5 8l4.5 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Kembali</span>
+              </button>
+              <h2 class="view-title">Spotify</h2>
+              <div class="music-header-right">
+                <button
+                  id="music-open-lyrics"
+                  class="music-open-lyrics"
+                  type="button"
+                  aria-label="Buka lirik lagu"
+                >
+                  Lirik
+                </button>
+                <span id="music-status" class="music-status is-idle" aria-live="polite">
+                  TIDAK AKTIF
+                </span>
+              </div>
+            </div>
+
+            <div id="music-content" class="music-content">
+              <div class="music-art">
+                <img id="music-cover" class="music-cover" alt="Sampul lagu" hidden />
+                <div id="music-cover-fallback" class="music-cover-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <path
+                      d="M9 17.5V6.8l10-2.3v11"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div class="music-meta">
+                <p id="music-title" class="music-title">Tidak ada lagu</p>
+                <p id="music-artist" class="music-artist">Spotify</p>
+              </div>
+            </div>
+
+            <div id="music-progress-wrap" class="music-progress-wrap">
+              <div
+                class="music-progress-track"
+                role="progressbar"
+                aria-label="Progres lagu"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <span id="music-progress-value" class="music-progress-value"></span>
+              </div>
+              <div class="music-times">
+                <span id="music-elapsed">00:00</span>
+                <span id="music-duration">00:00</span>
+              </div>
+            </div>
+
+            <div id="music-empty" class="music-empty" hidden>
+              <p class="music-empty-text">
+                Buka dan putar lagu di Spotify untuk mengontrol dari sini.
+              </p>
+              <button id="music-open-spotify" class="music-open-spotify" type="button">
+                Buka Spotify
+              </button>
+            </div>
+
+            <div class="music-controls" aria-label="Kontrol pemutar musik">
+              <button
+                id="music-prev"
+                class="music-btn"
+                type="button"
+                aria-label="Lagu sebelumnya"
+              >
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M3.5 3.5h1.4v9H3.5v-9Zm9.5.7-6.3 3.8 6.3 3.8V4.2Z" />
+                </svg>
+              </button>
+              <button
+                id="music-play-pause"
+                class="music-btn music-btn-primary"
+                type="button"
+                aria-label="Putar atau jeda"
+              >
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M5 3.5 12.5 8 5 12.5V3.5Z" />
+                </svg>
+              </button>
+              <button
+                id="music-next"
+                class="music-btn"
+                type="button"
+                aria-label="Lagu berikutnya"
+              >
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M11.1 3.5h1.4v9h-1.4v-9ZM3 4.2l6.3 3.8L3 11.8V4.2Z" />
+                </svg>
+              </button>
+            </div>
+
+            <p id="music-note" class="music-note" role="status" hidden></p>
+            <p id="music-error" class="music-error" role="alert" hidden></p>
+          </section>
+
+          <section
+            id="view-lyrics"
+            class="view view-lyrics"
+            data-view="lyrics"
+            aria-label="Lirik Lagu"
+            hidden
+          >
+            <div class="view-header lyrics-header">
+              <button
+                id="lyrics-back"
+                class="back-button"
+                type="button"
+                aria-label="Kembali ke Pemutar Musik"
+              >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.5 5.5 8l4.5 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Kembali</span>
+              </button>
+              <h2 class="view-title">Lirik</h2>
+              <p id="lyrics-track" class="lyrics-track"></p>
+            </div>
+
+            <div id="lyrics-body" class="lyrics-body">
+              <div id="lyrics-lines" class="lyrics-lines"></div>
+              <p id="lyrics-state" class="lyrics-state" role="status" aria-live="polite" hidden></p>
+            </div>
+          </section>
+
+          <nav id="view-dock" class="view-dock" aria-label="Navigasi cepat" hidden>
+            <button
+              id="dock-hub"
+              class="dock-button"
+              type="button"
+              aria-label="Beranda Hub"
+              title="Beranda Hub"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.4" />
+                <rect x="9" y="2.2" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.4" />
+                <rect x="2.2" y="9" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.4" />
+                <rect x="9" y="9" width="4.8" height="4.8" rx="1.2" stroke="currentColor" stroke-width="1.4" />
+              </svg>
+            </button>
+            <button
+              id="dock-timer"
+              class="dock-button"
+              type="button"
+              aria-label="Timer"
+              title="Timer"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8.8" r="5" stroke="currentColor" stroke-width="1.4" />
+                <path
+                  d="M8 6.3v2.5l1.6 1M6.3 2.2h3.4"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              id="dock-music"
+              class="dock-button"
+              type="button"
+              aria-label="Musik"
+              title="Musik"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="4.8" cy="11.8" r="1.8" stroke="currentColor" stroke-width="1.4" />
+                <circle cx="11.5" cy="10.4" r="1.8" stroke="currentColor" stroke-width="1.4" />
+                <path
+                  d="M6.6 11.8V4.6l6.7-1.6v7.4"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              id="dock-lyrics"
+              class="dock-button"
+              type="button"
+              aria-label="Lirik"
+              title="Lirik"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M2.5 4.2h11M2.5 8h8.5M2.5 11.8h6"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </nav>
         </div>
       </section>
     </main>

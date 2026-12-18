@@ -1,0 +1,99 @@
+.view-lyrics {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lyrics-header {
+  flex: 0 0 auto;
+}
+
+.lyrics-track {
+  max-width: 126px;
+  margin: 0;
+  overflow: hidden;
+  color: #9ea7ae;
+  font-size: 10px;
+  font-weight: 500;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lyrics-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 196px;
+  padding-right: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 16%) transparent;
+  scroll-behavior: smooth;
+}
+
+.lyrics-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.lyrics-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lyrics-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+}
+
+.lyrics-body::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 28%);
+}
+
+.lyrics-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 2px 12px;
+}
+
+.lyric-line {
+  margin: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: #8d969e;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.lyric-line.is-active {
+  background: rgb(157 232 209 / 8%);
+  color: #9de8d1;
+  font-weight: 700;
+  text-shadow: 0 0 12px rgb(157 232 209 / 18%);
+}
+
+.lyric-line.is-active strong,
+.lyric-line.is-active span {
+  color: #f5f7fa;
+}
+
+.lyrics-state {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  margin: 0;
+  padding: 12px;
+  color: #9ea7ae;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}
