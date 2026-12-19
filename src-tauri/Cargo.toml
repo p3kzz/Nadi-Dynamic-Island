@@ -25,6 +25,9 @@ tauri-plugin-notification = "2"
 ureq = "3"
 windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media_Control", "Storage_Streams"] }
 
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

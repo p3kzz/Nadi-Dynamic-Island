@@ -1,151 +1,147 @@
-# Nadi
+<p align="center">
+  <img src="src/assets/nadi-logo.png" alt="Nadi — Dynamic Island Desktop" width="96" />
+</p>
 
-Aplikasi desktop Windows bergaya **Dynamic Island** yang ringkas, selalu di atas (*always-on-top*), dan ringan—dibangun dengan **Tauri 2, Rust, TypeScript, CSS, dan Vite**.
+# Nadi V.1.0.0
 
-Nadi menampilkan jam lokal pada tampilan ringkas dan membuka **Launcher Hub** berisi akses cepat ke **Pomodoro Timer**, **Kontrol Spotify & Lirik**, **Daftar Tugas (Todolist)**, serta **Jadwal Sholat & Suara Adzan**.
+**NADI adalah pusat aktivitas digital yang menghubungkan informasi, notifikasi, aplikasi, dan kecerdasan buatan dalam satu pengalaman yang dinamis, intuitif, dan terintegrasi.**
+
+Dibangun dengan **Tauri 2, Rust, TypeScript, CSS, dan Vite**, Nadi hadir sebagai _Dynamic Island_ melayang yang ringkas, transparan, dan selalu di atas (_always-on-top_) di bagian atas-tengah layar Windows. Dari satu pill kecil, Anda dapat memantau jam, lirik lagu secara _real-time_, fokus dengan **Pomodoro**, mengelola **Daftar Tugas**, mengontrol **Spotify**, hingga memantau **Jadwal Sholat & Adzan**.
+
+---
+
+## Menjalankan & Mengakses Aplikasi
+
+Dua hasil build siap pakai tersedia setelah proses build selesai:
+
+- **`src-tauri/target/release/bundle/nsis/Nadi_0.1.0_x64-setup.exe`** — Installer NSIS Windows (`x64`). Memasang Nadi ke sistem dengan shortcut **Start Menu** dan **Desktop**. _(Direkomendasikan untuk penggunaan harian.)_
+- **`src-tauri/target/release/tauri-app.exe`** — Binary executable langsung tanpa proses instalasi.
+
+> **Catatan:** Jika Windows SmartScreen muncul saat pertama kali menjalankan file yang belum di-_code-sign_, klik **More info → Run anyway**. Aplikasi membutuhkan **Microsoft Edge WebView2 Runtime** (umumnya sudah terpasang bawaan di Windows 11).
+
+Saat dijalankan, Nadi muncul sebagai pill melayang di bagian atas-tengah layar utama (tanpa memenuhi taskbar) dan menyapa dengan animasi **"Halo"** selama ±4 detik.
+
+---
+
+## Menggunakan Island
+
+| Aksi                                      | Hasil                                                                                                                   |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Klik pill saat ringkas (_compact_)        | Membuka **Launcher Hub** (jam, tanggal, status aktif, dan 4 menu utama: **Pomodoro**, **Musik**, **Tugas**, **Sholat**) |
+| Klik pill saat sapaan **"Halo"** tampil   | Langsung menutup sapaan dan membuka Hub                                                                                 |
+| Seret handle di bagian atas-tengah        | Memindahkan posisi Nadi di layar                                                                                        |
+| Tekan tombol **Escape**                   | Meringkas kembali island ke mode _compact_                                                                              |
+| Klik ikon di **Quick Dock** (bawah panel) | Berpindah langsung antar tampilan (`Hub`, `Pomodoro`, `Musik`, `Lirik`, `Tugas`, `Sholat`)                              |
+| Klik luar / tombol **Tutup (`X`)** di Hub | Mengecilkan kembali island ke bar ringkas                                                                               |
 
 ---
 
 ## Fitur Utama
 
-- **Compact Bar, Launcher Hub & Quick Dock**
-  - Jendela melayang tanpa bingkai (*frameless*), transparan, dan selalu di atas layar tanpa memenuhi taskbar.
-  - Saat idle, bar ringkas menampilkan jam lokal (format 2 digit `01.00`/`01:05`) dan simbol Nadi; saat aktif, menampilkan status Pomodoro atau judul lagu Spotify yang sedang diputar.
-  - **Launcher Hub** menampilkan jam, tanggal, ringkasan status aktif, dan 4 ikon utama (**Timer**, **Musik**, **Tugas**, **Sholat**).
-  - **Quick Dock** di bagian bawah halaman detail memungkinkan perpindahan langsung antar tampilan (`Hub`, `Timer`, `Musik`, `Lirik`, `Tugas`, `Sholat`).
-  - Handle seret di bagian atas-tengah untuk memindahkan posisi island, dan tombol `Escape` untuk meringkas kembali.
+### Compact Bar Dinamis & Lirik Karaoke
 
-- **Pomodoro Timer**
-  - Durasi fokus (`1–120` menit, default `25`) dan istirahat (`1–30` menit, default `5`) dapat diatur per menit.
-  - Kontrol mulai, jeda, lanjutkan, reset, serta transisi manual antar fase fokus/istirahat.
-  - Judul panel menyesuaikan mode aktif (`Pomodoro`, `Fokus`, `Istirahat`), dilengkapi progress bar, notifikasi Windows, serta suara selesai yang disintesis secara lokal (berulang sampai pengguna memilih aksi berikutnya, dan dapat dinonaktifkan).
+Bar ringkas (`272×56 px`) otomatis menyesuaikan informasi yang paling relevan dengan urutan prioritas:
 
-- **Kontrol Spotify (SMTC), Progress Bar & Lirik**
-  - Terhubung langsung ke **Spotify Desktop** di Windows melalui **Windows Media Session (SMTC)** tanpa login atau Client ID.
-  - Menampilkan cover art, judul lagu, nama artis, status (`MEMUTAR` / `DIJEDA` / `TIDAK AKTIF`), progress bar lagu real-time, serta tombol **Previous**, **Play/Pause**, dan **Next**.
-  - Tombol **Buka Spotify** tersedia saat sesi Spotify belum aktif.
-  - Halaman **Lirik** mengambil lirik sinkron (LRC) maupun polos dari **LRCLIB**, menyorot baris lirik aktif secara otomatis saat lagu diputar, serta menangani lagu instrumental atau lirik yang belum tersedia.
+1. **Sapaan pembuka ("Halo")** — tampil ±4 detik sekali per sesi peluncuran dengan font display **Sora**.
+2. **Pomodoro aktif** — menampilkan fase (`Fokus` / `Istirahat` / `Jeda` / `Selesai`) dan sisa waktu.
+3. **Lirik sinkron karaoke / Judul lagu** — saat Spotify memutar lagu dalam keadaan ringkas, baris lirik aktif tampil dengan efek pengisian warna bertahap mengikuti vokal (estimasi ~180 ms/karakter, selesai sebelum jeda antar-baris) dan _marquee_ otomatis untuk baris panjang. Jika lirik belum tersedia/instrumental, menampilkan judul lagu.
+4. **Jam lokal** — tampil saat idle bersama logo Nadi.
 
-- **Daftar Tugas (Todolist)**
-  - Tambah tugas baru (maksimal 120 karakter), tandai selesai (*strikethrough*), hapus per item, lihat penghitung progres (`selesai/total`), dan bersihkan semua tugas selesai sekaligus.
-  - Daftar tugas tersimpan otomatis secara lokal (`localStorage`).
+### Pomodoro
 
-- **Jam Sholat & Suara Adzan**
-  - Mengambil jadwal 5 waktu sholat wajib (**Subuh**, **Dzuhur**, **Ashar**, **Maghrib**, **Isya**) dari **Aladhan API** (`method=20`, standar Kemenag RI) berdasarkan kota di Indonesia (default: `Jakarta`) dengan cache harian lokal.
-  - Menampilkan hero card waktu sholat berikutnya beserta hitung mundur real-time dan grid 5 jadwal sholat.
-  - Saat masuk waktu sholat (dan toggle **Adzan** aktif), Nadi memutar suara orang adzan offline (`src/assets/adhan.ogg`), mengirim notifikasi Windows, serta memunculkan tombol **Hentikan Adzan**.
+- Atur durasi **Fokus** (`1–120` menit, default `25`) dan **Istirahat** (`1–30` menit, default `5`).
+- Kontrol **Mulai**, **Jeda**, **Lanjutkan**, dan **Reset**, dilengkapi _progress bar_ serta suara pengingat lokal saat sesi selesai (dapat dimatikan).
 
----
+### Kontrol Spotify (SMTC) & Lirik
 
-## Instalasi (Pengguna Windows)
+- Terhubung langsung ke **Spotify Desktop** di Windows melalui **Windows Media Session (SMTC)** tanpa login atau Client ID.
+- Menampilkan _cover art_, judul lagu, artis, status (`MEMUTAR` / `DIJEDA` / `TIDAK AKTIF`), _progress bar_ lagu, tombol **Previous / Play-Pause / Next**, serta **Buka Spotify**.
+- Halaman **Lirik** mengambil lirik sinkron (LRC) maupun polos dari **LRCLIB** dan menyorot baris aktif secara otomatis.
 
-### Prasyarat Sistem
-- **Windows 10 / Windows 11 (x64)**
-- **Microsoft Edge WebView2 Runtime** (umumnya sudah terpasang bawaan di Windows 11)
+### Daftar Tugas (Todolist)
 
-### Cara Memasang dari Installer NSIS
-1. Buka folder hasil build installer:
-   ```text
-   src-tauri/target/release/bundle/nsis/Nadi_0.1.0_x64-setup.exe
-   ```
-2. Jalankan `Nadi_0.1.0_x64-setup.exe` dan ikuti panduan instalasi hingga selesai.
-3. Jalankan **Nadi** dari Start Menu atau shortcut Desktop.
+- Tambah tugas baru (maks. 120 karakter), tandai selesai, hapus item, lihat penghitung progres (`selesai/total`), dan bersihkan semua tugas selesai sekaligus.
+- Tersimpan otomatis secara lokal di `localStorage`.
+
+### Jadwal Sholat & Suara Adzan
+
+- Mengambil jadwal 5 waktu sholat wajib (**Subuh**, **Dzuhur**, **Ashar**, **Maghrib**, **Isya**) dari **Aladhan API** (`method=20`, standar Kemenag RI) berdasarkan kota di Indonesia (default: `Jakarta`) dengan cache harian lokal.
+- Menampilkan kartu **Sholat Berikutnya** lengkap dengan hitung mundur _real-time_ dan grid 5 jadwal.
+- Saat masuk waktu sholat (dan toggle **Adzan** aktif), Nadi memutar suara adzan offline (`src/assets/adhan.ogg`), mengirim notifikasi Windows, dan menampilkan tombol **Hentikan Adzan**.
 
 ---
 
-## Pengembangan (Development)
+## Pengembangan (Develop)
 
-### Prasyarat Developer
-- **Node.js** dan **npm**
-- **Rust & Cargo** (terpasang di `%USERPROFILE%\.cargo\bin`)
-- **Visual Studio C++ Build Tools** dengan toolchain **MSVC x64** (dideteksi otomatis oleh `vswhere.exe`)
+### Prasyarat
+
+- **Node.js** & **npm**
+- **Rust & Cargo** (`%USERPROFILE%\.cargo\bin`)
+- **Visual Studio C++ Build Tools** dengan toolchain **MSVC x64**
 - **WebView2 Runtime**
 
-### Menjalankan Mode Development
+### Menjalankan Mode Development & Pengujian
+
 ```powershell
 npm install
-npm run tauri:dev
+npm run tauri:dev      # Menjalankan Vite + Tauri dev window
 ```
-Script `scripts/tauri.ps1` secara otomatis memilih linker MSVC x64 dan menambahkan `.cargo\bin` hanya untuk proses yang sedang berjalan, tanpa mengubah `PATH` sistem Windows.
+
+Validasi kode frontend & backend:
+
+```powershell
+npx tsc --noEmit      # Cek tipe TypeScript
+npm run build         # Build frontend Vite ke dist/
+cd src-tauri
+cargo fmt --check     # Cek format kode Rust
+cargo test            # Menjalankan unit test Rust (12 tests)
+```
+
+> Script `scripts/tauri.ps1` secara otomatis mendeteksi linker MSVC x64 melalui `vswhere.exe` dan menambahkan `.cargo\bin` hanya untuk sesi perintah yang sedang berjalan tanpa mengubah `PATH` sistem Windows.
 
 ---
 
-## Pengujian & Build Installer
+## Build `.exe` & Installer
 
-### Validasi Frontend & Rust
 ```powershell
-# Type-check dan build frontend
-npm run build
-
-# Cek format dan jalankan seluruh unit test Rust
-cd src-tauri
-$env:PATH = (Join-Path $env:USERPROFILE '.cargo\bin') + ';' + $env:PATH
-$env:CARGO_BUILD_JOBS = '2'
-cargo fmt --check
-cargo test --lib
-```
-
-### Build Installer NSIS
-```powershell
-$env:CARGO_BUILD_JOBS = '2'
 npm run tauri:build
 ```
-Hasil installer berada di:
-```text
-src-tauri/target/release/bundle/nsis/Nadi_0.1.0_x64-setup.exe
-```
-*(Catatan: `$env:CARGO_BUILD_JOBS = '2'` disarankan pada perangkat dengan RAM 8 GB agar proses kompilasi tetap ringan).*
+
+Hasil build akan dibuat di:
+
+- **Installer NSIS:** `src-tauri/target/release/bundle/nsis/Nadi_0.1.0_x64-setup.exe`
+- **Executable:** `src-tauri/target/release/tauri-app.exe`
 
 ---
 
-## Struktur Proyek Modular
+## Struktur Proyek
 
 ```text
 dynamic-island-desktop/
-├── index.html                  # Markup shell island, view panel, dan quick dock
-├── package.json                # Script Vite & Tauri CLI
+├── index.html                  # Markup compact bar, Hub, semua view, dan Quick Dock
+├── package.json                # Script Vite & Tauri
 ├── scripts/
-│   └── tauri.ps1               # Helper linker MSVC & PATH Cargo untuk Windows
+│   └── tauri.ps1               # Wrapper build/dev dengan deteksi MSVC x64 & Cargo
 ├── src/
-│   ├── main.ts                 # Orchestrator utama island, navigasi view, & compact bar
-│   ├── styles.css              # Entry stylesheet (mengimpor modul CSS di src/styles/)
-│   ├── assets/
-│   │   └── adhan.ogg           # Audio adzan offline (CC0 1.0)
+│   ├── main.ts                 # Orkestrasi island, view switching, & loop karaoke rAF
+│   ├── styles.css              # Entry stylesheet
+│   ├── assets/                 # Logo Nadi, font Sora, dan audio adhan.ogg
 │   ├── features/
-│   │   ├── hub/hub.ts          # Launcher Hub (jam, tanggal, status ringkas)
-│   │   ├── timer/timer.ts      # Logika UI Pomodoro, notifikasi, & loop chime
-│   │   ├── music/music.ts      # Polling Spotify SMTC, progress bar, & Open Spotify
-│   │   ├── lyrics/lyrics.ts    # Ambil & sinkronisasi lirik dari LRCLIB
-│   │   ├── todo/todo.ts        # CRUD Todolist & persistensi localStorage
-│   │   └── prayer/prayer.ts    # Jadwal sholat, hitung mundur, & pemutar adzan
-│   ├── shared/
-│   │   ├── format.ts           # Helper format jam, tanggal, durasi, & pesan error
-│   │   └── types.ts            # Definisi tipe TypeScript bersama
-│   └── styles/                 # CSS terpisah (base, hub, timer, music, lyrics, todo, prayer)
+│   │   ├── greeting/           # Logika sapaan pembuka "Halo"
+│   │   ├── hub/                # Launcher Hub & ringkasan status
+│   │   ├── lyrics/             # Pengambilan lirik LRCLIB & interpolasi karaoke
+│   │   ├── music/              # Kontrol & polling Spotify SMTC
+│   │   ├── prayer/             # Jadwal sholat, hitung mundur, & pemutar adzan
+│   │   ├── timer/              # Kontrol state Pomodoro
+│   │   └── todo/               # Daftar tugas lokal
+│   ├── shared/                 # Formatter & tipe TypeScript bersama
+│   └── styles/                 # CSS per modul (base, hub, timer, music, lyrics, todo, prayer)
 └── src-tauri/
-    ├── Cargo.toml              # Konfigurasi crate Rust (tauri-app / tauri_app_lib)
-    ├── tauri.conf.json         # Konfigurasi jendela Tauri 2 & bundler NSIS
-    ├── capabilities/
-    │   └── default.json        # Izin Tauri 2 (window drag & notification)
+    ├── tauri.conf.json         # Konfigurasi jendela transparent/always-on-top & bundle NSIS
+    ├── icons/                  # Ikon aplikasi Nadi (.ico, .png, .icns)
     └── src/
-        ├── main.rs             # Entry point binary Windows
-        ├── lib.rs              # Setup Tauri, ukuran jendela dinamis, & registrasi command
-        ├── timer.rs            # State machine Pomodoro & unit test
-        ├── media.rs            # Integrasi Windows SMTC, open_spotify, & klien LRCLIB
-        └── prayer.rs           # Klien Aladhan API (method=20 Kemenag RI) & unit test
+        ├── lib.rs              # Ukuran jendela per view, optimasi memori WebView2, & command Tauri
+        ├── media.rs            # Integrasi SMTC Windows & klien LRCLIB
+        ├── prayer.rs           # Klien & parser Aladhan API
+        └── timer.rs            # Engine state & durasi Pomodoro
 ```
-
----
-
-## Catatan Platform Windows
-
-- **Notifikasi Windows:** Izin notifikasi diminta saat timer pertama kali dijalankan. Pada Windows, notifikasi Tauri membutuhkan aplikasi yang terpasang melalui installer (notifikasi pada mode development menampilkan identitas PowerShell). Plugin notifikasi Tauri belum mendukung aksi klik notifikasi di Windows.
-- **Posisi Jendela & Timer:** Posisi island yang dipindahkan melalui handle seret maupun sesi timer yang berjalan tidak dipulihkan setelah aplikasi ditutup. Daftar tugas (`Todolist`), kota jadwal sholat, dan cache jadwal harian tetap tersimpan secara lokal.
-
----
-
-## Kredit & Lisensi Aset
-
-- **Audio Adzan Offline (`src/assets/adhan.ogg`):** Wikimedia Commons [`File:Beautiful adhan.ogg`](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) — Lisensi **CC0 1.0 Universal (Public Domain Dedication)**.
-- **Jadwal Sholat:** [Aladhan Prayer Times API](https://aladhan.com/prayer-times-api) (`method=20`, Kemenag RI).
-- **Lirik Lagu:** [LRCLIB](https://lrclib.net/).

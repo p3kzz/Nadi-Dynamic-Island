@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::os::windows::process::CommandExt;
 use std::process::Command;
+use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession, GlobalSystemMediaTransportControlsSessionManager,
@@ -252,8 +253,19 @@ async fn find_spotify_session() -> Result<Option<GlobalSystemMediaTransportContr
     Ok(None)
 }
 
+struct CachedThumbnail {
+    title: String,
+    artist: String,
+    data_url: Option<String>,
+}
+
+static THUMBNAIL_CACHE: Mutex<Option<CachedThumbnail>> = Mutex::new(None);
+
 async fn read_spotify_snapshot() -> Result<MediaSnapshot, String> {
     let Some(session) = find_spotify_session().await? else {
+        if let Ok(mut cache) = THUMBNAIL_CACHE.lock() {
+            *cache = None;
+        }
         return Ok(MediaSnapshot::unavailable());
     };
 
@@ -310,42 +322,56 @@ async fn read_spotify_snapshot() -> Result<MediaSnapshot, String> {
         .Artist()
         .map(|value| value.to_string_lossy())
         .unwrap_or_default();
-    let thumb_open_op = props
-        .Thumbnail()
-        .ok()
-        .and_then(|thumb_ref| thumb_ref.OpenReadAsync().ok());
-    drop(props);
 
-    let thumbnail_data_url = if let Some(open_op) = thumb_open_op {
-        let prep = match open_op.await {
-            Ok(stream) => {
-                let size_u64 = stream.Size().ok().unwrap_or(0);
-                if size_u64 > 0 && size_u64 <= MAX_THUMBNAIL_BYTES as u64 {
-                    let reader = stream
-                        .GetInputStreamAt(0)
-                        .ok()
-                        .and_then(|input_stream| DataReader::CreateDataReader(&input_stream).ok());
-                    let content_type = stream
-                        .ContentType()
-                        .map(|value| value.to_string_lossy())
-                        .unwrap_or_else(|_| "image/png".to_string());
-                    reader.map(|r| (r, size_u64 as u32, content_type))
-                } else {
-                    None
+    let cached_thumbnail = THUMBNAIL_CACHE.lock().ok().and_then(|cache| {
+        cache
+            .as_ref()
+            .filter(|entry| entry.title == title && entry.artist == artist)
+            .map(|entry| entry.data_url.clone())
+    });
+
+    let thumbnail_data_url = if let Some(cached) = cached_thumbnail {
+        drop(props);
+        cached
+    } else {
+        let thumb_open_op = props
+            .Thumbnail()
+            .ok()
+            .and_then(|thumb_ref| thumb_ref.OpenReadAsync().ok());
+        drop(props);
+
+        let loaded_url = if let Some(open_op) = thumb_open_op {
+            let prep = match open_op.await {
+                Ok(stream) => {
+                    let size_u64 = stream.Size().ok().unwrap_or(0);
+                    if size_u64 > 0 && size_u64 <= MAX_THUMBNAIL_BYTES as u64 {
+                        let reader = stream.GetInputStreamAt(0).ok().and_then(|input_stream| {
+                            DataReader::CreateDataReader(&input_stream).ok()
+                        });
+                        let content_type = stream
+                            .ContentType()
+                            .map(|value| value.to_string_lossy())
+                            .unwrap_or_else(|_| "image/png".to_string());
+                        reader.map(|r| (r, size_u64 as u32, content_type))
+                    } else {
+                        None
+                    }
                 }
-            }
-            Err(_) => None,
-        };
+                Err(_) => None,
+            };
 
-        if let Some((reader, size, content_type)) = prep {
-            let load_op = reader.LoadAsync(size).ok();
-            if let Some(op) = load_op {
-                if let Ok(loaded) = op.await {
-                    let loaded = loaded as usize;
-                    if loaded > 0 && loaded <= MAX_THUMBNAIL_BYTES {
-                        let mut buffer = vec![0u8; loaded];
-                        if reader.ReadBytes(&mut buffer).is_ok() {
-                            to_data_url(&content_type, &buffer)
+            if let Some((reader, size, content_type)) = prep {
+                let load_op = reader.LoadAsync(size).ok();
+                if let Some(op) = load_op {
+                    if let Ok(loaded) = op.await {
+                        let loaded = loaded as usize;
+                        if loaded > 0 && loaded <= MAX_THUMBNAIL_BYTES {
+                            let mut buffer = vec![0u8; loaded];
+                            if reader.ReadBytes(&mut buffer).is_ok() {
+                                to_data_url(&content_type, &buffer)
+                            } else {
+                                None
+                            }
                         } else {
                             None
                         }
@@ -360,9 +386,16 @@ async fn read_spotify_snapshot() -> Result<MediaSnapshot, String> {
             }
         } else {
             None
+        };
+
+        if let Ok(mut cache) = THUMBNAIL_CACHE.lock() {
+            *cache = Some(CachedThumbnail {
+                title: title.clone(),
+                artist: artist.clone(),
+                data_url: loaded_url.clone(),
+            });
         }
-    } else {
-        None
+        loaded_url
     };
 
     Ok(MediaSnapshot {

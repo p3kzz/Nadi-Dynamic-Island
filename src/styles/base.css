@@ -66,7 +66,7 @@ button {
 
 .island.is-expanded.is-view-timer {
   width: 320px;
-  height: 434px;
+  height: 330px;
 }
 
 .island.is-expanded.is-view-music {
@@ -86,7 +86,13 @@ button {
 
 .island.is-expanded.is-view-prayer {
   width: 340px;
-  height: 314px;
+  height: 292px;
+}
+
+/* Adhan playback adds the stop button and status note; grow only while those
+   controls are present so the default view keeps its compact rhythm. */
+.island.is-expanded.is-view-prayer:has(#prayer-actions:not([hidden])) {
+  height: 336px;
 }
 
 .island-toggle {
@@ -97,9 +103,11 @@ button {
   height: 54px;
   padding: 0 16px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   text-align: left;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .drag-handle {
@@ -129,7 +137,6 @@ button {
   cursor: grabbing;
 }
 
-.island-toggle:focus-visible,
 .button:focus-visible,
 .sound-setting input:focus-visible,
 .back-button:focus-visible,
@@ -143,20 +150,49 @@ button {
   outline-offset: 2px;
 }
 
+/* The pill toggle must never paint the mint ring after a mouse/touch click.
+   Pointer interaction shows no outline at all; keyboard navigation keeps a
+   subtle neutral inset ring so Tab users still see where focus is. */
+.island-toggle:focus,
 .island-toggle:focus-visible {
+  outline: none;
+}
+
+html[data-input-modality="keyboard"] .island-toggle:focus-visible {
+  outline: 2px solid rgb(236 241 245 / 50%);
   outline-offset: -4px;
 }
 
 .brand-mark {
-  width: 24px;
-  height: 24px;
+  display: block;
+  width: 26px;
+  height: 26px;
   flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter:
+    drop-shadow(0 0 5px rgb(62 224 255 / 24%))
+    drop-shadow(0 0 10px rgb(168 92 255 / 16%));
+  transition:
+    filter 320ms ease,
+    transform 320ms ease;
+}
+
+.island-toggle:hover .brand-mark {
+  filter:
+    drop-shadow(0 0 6px rgb(62 224 255 / 36%))
+    drop-shadow(0 0 12px rgb(168 92 255 / 26%));
 }
 
 .compact-copy {
   display: grid;
+  flex: 0 1 auto;
   gap: 1px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .eyebrow {
@@ -168,10 +204,22 @@ button {
 }
 
 .compact-phase {
+  min-width: 0;
   overflow: hidden;
   color: #e8ebee;
   font-size: 12px;
   font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Text node lives in its own span (Forge-owned DOM contract). Default state
+   is a single line with ellipsis: timer label, track-title fallback, idle. */
+.compact-phase-text {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -186,16 +234,19 @@ button {
 }
 
 .compact-time {
+  flex: 0 0 auto;
   margin-left: auto;
   font-variant-numeric: tabular-nums;
   font-size: 19px;
   font-weight: 650;
   letter-spacing: 0.015em;
+  white-space: nowrap;
 }
 
 .chevron {
   width: 8px;
   height: 8px;
+  flex: 0 0 auto;
   margin-left: 2px;
   border-right: 1.5px solid #87919a;
   border-bottom: 1.5px solid #87919a;
@@ -205,6 +256,28 @@ button {
 
 .is-expanded .chevron {
   transform: rotate(225deg) translate(-1px, -1px);
+}
+
+/* Collapsed + music playing: the lyric/track title owns the whole row between
+   the logo and the chevron. The clock and music dot are hidden so the text
+   gets the full remaining width. Lyric-specific styling lives in lyrics.css. */
+.island.is-compact-music:not(.is-expanded) .compact-copy {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.island.is-compact-music:not(.is-expanded) .compact-phase {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.island.is-compact-music:not(.is-expanded) .compact-time,
+.island.is-compact-music:not(.is-expanded) .compact-music-dot {
+  display: none;
 }
 
 .expanded-panel {

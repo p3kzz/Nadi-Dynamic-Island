@@ -3234,6 +3234,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-notification",
  "ureq",
+ "webview2-com",
  "windows",
 ]
 

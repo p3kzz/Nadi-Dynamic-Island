@@ -1,0 +1,146 @@
+/*
+ * Opening greeting ("Halo") shown once per app launch.
+ * Forge toggles `.is-greeting` on #island for ~4 seconds; while it is active
+ * the collapsed pill shows only the greeting word (logo, music dot, clock and
+ * chevron are hidden). Everything here animates transform/opacity/filter/
+ * clip-path only, so the 272x56 pill never shifts or resizes.
+ *
+ * Font: Sora ExtraBold, latin subset, SIL Open Font License 1.1.
+ * Bundled offline at src/assets/fonts/sora-latin-800.woff2 (see Sora-OFL.txt).
+ */
+
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../assets/fonts/sora-latin-800.woff2") format("woff2");
+}
+
+@keyframes greeting-halo-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+    filter:
+      blur(6px)
+      drop-shadow(0 0 0 rgb(157 232 209 / 0%))
+      drop-shadow(0 0 0 rgb(98 224 255 / 0%));
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter:
+      blur(0)
+      drop-shadow(0 0 7px rgb(157 232 209 / 34%))
+      drop-shadow(0 0 16px rgb(98 224 255 / 16%));
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes greeting-halo-glow {
+  0%,
+  100% {
+    filter:
+      blur(0)
+      drop-shadow(0 0 7px rgb(157 232 209 / 34%))
+      drop-shadow(0 0 16px rgb(98 224 255 / 16%));
+  }
+
+  50% {
+    filter:
+      blur(0)
+      drop-shadow(0 0 10px rgb(157 232 209 / 54%))
+      drop-shadow(0 0 22px rgb(98 224 255 / 28%));
+  }
+}
+
+/* Greeting-only pill: hide logo, music dot, clock and chevron. */
+.island.is-greeting:not(.is-expanded) .brand-mark,
+.island.is-greeting:not(.is-expanded) .compact-music-dot,
+.island.is-greeting:not(.is-expanded) .compact-time,
+.island.is-greeting:not(.is-expanded) .chevron {
+  display: none;
+}
+
+.island.is-greeting:not(.is-expanded) .island-toggle {
+  justify-content: center;
+  gap: 0;
+  padding: 0 20px;
+}
+
+.island.is-greeting:not(.is-expanded) .compact-copy {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.island.is-greeting:not(.is-expanded) .compact-phase {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+  color: #f5f7fa;
+  font-family: "Sora", "Segoe UI", system-ui, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-overflow: clip;
+  text-shadow: none;
+  white-space: nowrap;
+  animation: none;
+}
+
+/* Gradient text + soft cyan/mint glow. The padding and matching negative
+   margin give the blur/glow room to render around the glyphs without adding
+   any layout size, so the greeting stays centered in the unchanged pill. */
+.island.is-greeting:not(.is-expanded) .compact-phase-text {
+  display: inline-block;
+  max-width: none;
+  margin: -16px -22px;
+  padding: 16px 22px;
+  overflow: visible;
+  color: transparent;
+  text-overflow: clip;
+  vertical-align: bottom;
+  text-shadow: none;
+  background-image: linear-gradient(
+    102deg,
+    #8fe9cf 0%,
+    #d9fff3 30%,
+    #ffffff 52%,
+    #c9f4ff 74%,
+    #93e8d2 100%
+  );
+  background-position: 0% 50%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 0 7px rgb(157 232 209 / 34%))
+    drop-shadow(0 0 16px rgb(98 224 255 / 16%));
+  transform-origin: 50% 60%;
+  will-change: transform, opacity;
+  animation:
+    greeting-halo-enter 680ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    greeting-halo-glow 2.8s ease-in-out 680ms infinite;
+}
+
+/* Reduced motion: no wipe/rise/sheen, just the fully visible gradient "Halo"
+   with its resting glow. */
+@media (prefers-reduced-motion: reduce) {
+  .island.is-greeting:not(.is-expanded) .compact-phase-text {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    will-change: auto;
+    animation: none !important;
+  }
+}

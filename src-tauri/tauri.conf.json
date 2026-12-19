@@ -24,7 +24,8 @@
           "transparent": true,
           "shadow": false,
           "alwaysOnTop": true,
-          "skipTaskbar": true
+          "skipTaskbar": true,
+          "additionalBrowserArgs": "--disk-cache-size=1048576 --media-cache-size=1048576"
       }
     ],
     "security": {
@@ -35,11 +36,11 @@
     "active": true,
     "targets": "nsis",
     "icon": [
-      "icons/nadi/32x32.png",
-      "icons/nadi/128x128.png",
-      "icons/nadi/128x128@2x.png",
-      "icons/nadi/icon.icns",
-      "icons/nadi/icon.ico"
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
     ]
   }
 }

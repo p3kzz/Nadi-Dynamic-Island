@@ -1,15 +1,34 @@
 import { invoke } from "@tauri-apps/api/core";
 import { errorText } from "../../shared/format";
-import type { LyricsSnapshot, MediaSnapshot } from "../../shared/types";
+import type { LyricsLine, LyricsSnapshot, MediaSnapshot } from "../../shared/types";
 
 export interface LyricsController {
   setViewActive: (active: boolean) => void;
   setMediaSnapshot: (snapshot: MediaSnapshot) => void;
   setPositionMs: (positionMs: number) => void;
+  setCompactMode: (active: boolean) => void;
+  getCompactLine: () => string | null;
+  getCompactKaraoke: () => { text: string; progress: number } | null;
 }
 
 interface LyricsOptions {
   onBack: () => void;
+}
+
+// LRC timestamps only mark line starts. Estimate how long the line takes to sing
+// at a natural lyric pace (~5-6 characters/s including spaces), clamped so short
+// lines stay readable and long lines do not trail into instrumental gaps.
+const LINE_ESTIMATE_MS_PER_CHAR = 180;
+const LINE_ESTIMATE_MIN_MS = 1200;
+const LINE_ESTIMATE_MAX_MS = 6500;
+// If the next line follows before that estimate ends, finish the reveal at 90%
+// of the line interval so the full bright line is visible briefly before swapping.
+const LINE_REVEAL_FINISH_FRACTION = 0.9;
+const LINE_END_DURATION_MARGIN_MS = 300;
+const LINE_END_MIN_SPAN_MS = 500;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }
 
 function trackKeyFor(snapshot?: MediaSnapshot): string {
@@ -32,10 +51,14 @@ export function initLyrics(options: LyricsOptions): LyricsController {
   const stateEl = document.querySelector<HTMLElement>("#lyrics-state")!;
 
   let active = false;
+  let compactMode = false;
   let latestMedia: MediaSnapshot | undefined;
   let currentPositionMs = 0;
+  let positionAnchorMs = 0;
+  let positionAnchorAt = performance.now();
   let cachedKey = "";
   let cachedLyrics: LyricsSnapshot | undefined;
+  let failedKey = "";
   let inFlightKey = "";
   let requestSeq = 0;
   let lineElements: HTMLElement[] = [];
@@ -134,22 +157,40 @@ export function initLyrics(options: LyricsOptions): LyricsController {
     if (!key || !latestMedia) {
       cachedKey = "";
       cachedLyrics = undefined;
-      showState("Putar lagu di Spotify untuk melihat lirik.");
+      if (active) {
+        showState("Putar lagu di Spotify untuk melihat lirik.");
+      }
       return;
     }
 
     if (key === cachedKey && cachedLyrics) {
-      renderLyricsResult(cachedLyrics);
+      if (active) {
+        renderLyricsResult(cachedLyrics);
+      }
       return;
     }
 
+    // Background (compact bar) fetches never retry a track that already failed;
+    // opening the full lyrics view explicitly retries and surfaces the error there.
+    if (!active && failedKey === key) {
+      return;
+    }
+    if (active && failedKey === key) {
+      failedKey = "";
+    }
+
     if (key === inFlightKey) {
+      if (active) {
+        showState("Mencari lirik...");
+      }
       return;
     }
 
     inFlightKey = key;
     const seq = ++requestSeq;
-    showState("Mencari lirik...");
+    if (active) {
+      showState("Mencari lirik...");
+    }
 
     try {
       const result = await invoke<LyricsSnapshot>("get_lyrics", {
@@ -167,12 +208,20 @@ export function initLyrics(options: LyricsOptions): LyricsController {
 
       cachedKey = key;
       cachedLyrics = result;
-      renderLyricsResult(result);
+      if (failedKey === key) {
+        failedKey = "";
+      }
+      if (active) {
+        renderLyricsResult(result);
+      }
     } catch (error) {
       if (seq !== requestSeq || trackKeyFor(latestMedia) !== key) {
         return;
       }
-      showState(errorText(error, "Lirik tidak dapat dimuat."));
+      failedKey = key;
+      if (active) {
+        showState(errorText(error, "Lirik tidak dapat dimuat."));
+      }
     } finally {
       if (seq === requestSeq) {
         inFlightKey = "";
@@ -192,6 +241,118 @@ export function initLyrics(options: LyricsOptions): LyricsController {
     }
   }
 
+  function setCompactMode(nextActive: boolean): void {
+    if (compactMode === nextActive) {
+      return;
+    }
+
+    compactMode = nextActive;
+    if (compactMode) {
+      void ensureLyricsLoaded();
+    }
+  }
+
+  function getSmoothPositionMs(): number {
+    const playing = Boolean(latestMedia?.available && latestMedia.status === "playing");
+    let positionMs =
+      positionAnchorMs + (playing ? Math.max(0, performance.now() - positionAnchorAt) : 0);
+    if (latestMedia?.timeline_available && latestMedia.duration_seconds > 0) {
+      positionMs = Math.min(positionMs, latestMedia.duration_seconds * 1000);
+    }
+    return Math.max(0, positionMs);
+  }
+
+  function getActiveCompactLyric(
+    positionMs: number,
+  ): { line: LyricsLine; text: string } | null {
+    if (
+      !cachedLyrics ||
+      !cachedLyrics.found ||
+      !cachedLyrics.synced ||
+      cachedLyrics.instrumental ||
+      cachedLyrics.lines.length === 0
+    ) {
+      return null;
+    }
+
+    const key = trackKeyFor(latestMedia);
+    if (!key || !cachedKey || cachedKey !== key) {
+      return null;
+    }
+
+    let activeLine: LyricsLine | undefined;
+    for (const line of cachedLyrics.lines) {
+      if (line.time_ms !== null && line.time_ms <= positionMs) {
+        activeLine = line;
+      }
+    }
+
+    const text = activeLine?.text.trim() ?? "";
+    if (!activeLine || text.length === 0) {
+      return null;
+    }
+    return { line: activeLine, text };
+  }
+
+  function getCompactLine(): string | null {
+    return getActiveCompactLyric(currentPositionMs)?.text ?? null;
+  }
+
+  function getCompactKaraoke(): { text: string; progress: number } | null {
+    if (!cachedLyrics || cachedLyrics.lines.length === 0) {
+      return null;
+    }
+
+    const smoothPositionMs = getSmoothPositionMs();
+    const active = getActiveCompactLyric(smoothPositionMs);
+    if (!active || active.line.time_ms === null) {
+      return null;
+    }
+
+    const charCount = Array.from(active.text).length;
+    if (charCount === 0) {
+      return null;
+    }
+
+    const lineStart = active.line.time_ms;
+    let nextTimeMs: number | null = null;
+    for (const line of cachedLyrics.lines) {
+      if (line.time_ms === null || line.time_ms <= lineStart) {
+        continue;
+      }
+      if (nextTimeMs === null || line.time_ms < nextTimeMs) {
+        nextTimeMs = line.time_ms;
+      }
+    }
+
+    const estimatedDurationMs = clamp(
+      charCount * LINE_ESTIMATE_MS_PER_CHAR,
+      LINE_ESTIMATE_MIN_MS,
+      LINE_ESTIMATE_MAX_MS,
+    );
+    const estimatedEndMs = lineStart + estimatedDurationMs;
+    let lineEndMs = estimatedEndMs;
+    if (nextTimeMs !== null) {
+      const nextLineFractionEndMs =
+        lineStart + (nextTimeMs - lineStart) * LINE_REVEAL_FINISH_FRACTION;
+      lineEndMs = Math.min(lineEndMs, nextLineFractionEndMs);
+    }
+
+    if (latestMedia?.timeline_available && latestMedia.duration_seconds > 0) {
+      const cappedEndMs = latestMedia.duration_seconds * 1000 - LINE_END_DURATION_MARGIN_MS;
+      if (cappedEndMs > lineStart + LINE_END_MIN_SPAN_MS) {
+        lineEndMs = Math.min(lineEndMs, cappedEndMs);
+      }
+    }
+
+    const span = lineEndMs - lineStart;
+    const raw = span > 0 ? clamp((smoothPositionMs - lineStart) / span, 0, 1) : 1;
+    const revealedChars = raw >= 1 ? charCount : Math.floor(raw * charCount);
+    const progress = revealedChars / charCount;
+
+    return { text: active.text, progress };
+  }
+
   function setMediaSnapshot(snapshot: MediaSnapshot): void {
     const prevKey = trackKeyFor(latestMedia);
     const nextKey = trackKeyFor(snapshot);
@@ -202,13 +363,17 @@ export function initLyrics(options: LyricsOptions): LyricsController {
       cachedKey = "";
       cachedLyrics = undefined;
       inFlightKey = "";
-      if (active) {
+      if (active || compactMode) {
         void ensureLyricsLoaded();
       }
+    } else if (compactMode && !active) {
+      void ensureLyricsLoaded();
     }
   }
 
   function setPositionMs(positionMs: number): void {
+    positionAnchorMs = positionMs;
+    positionAnchorAt = performance.now();
     currentPositionMs = positionMs;
     syncActiveLine(false);
   }
@@ -221,5 +386,8 @@ export function initLyrics(options: LyricsOptions): LyricsController {
     setViewActive,
     setMediaSnapshot,
     setPositionMs,
+    setCompactMode,
+    getCompactLine,
+    getCompactKaraoke,
   };
 }

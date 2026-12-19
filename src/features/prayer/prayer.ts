@@ -176,8 +176,7 @@ export function initPrayer(options: PrayerOptions): PrayerController {
   let isFetching = false;
   let adhanPlaying = false;
 
-  const audio = new Audio(adhanAudioUrl);
-  audio.preload = "auto";
+  let audio: HTMLAudioElement | null = null;
 
   cityInput.value = activeCity;
   syncAdhanToggleUi();
@@ -212,9 +211,35 @@ export function initPrayer(options: PrayerOptions): PrayerController {
     stopAdhanButton.hidden = !adhanPlaying;
   }
 
-  function stopAdhanAudio(): void {
+  function releaseAdhanAudio(): void {
+    if (!audio) {
+      return;
+    }
     audio.pause();
-    audio.currentTime = 0;
+    audio.removeAttribute("src");
+    audio.load();
+    audio = null;
+  }
+
+  function ensureAdhanAudio(): HTMLAudioElement {
+    if (audio) {
+      return audio;
+    }
+    const element = new Audio();
+    element.preload = "none";
+    element.src = adhanAudioUrl;
+    element.addEventListener("ended", () => {
+      adhanPlaying = false;
+      releaseAdhanAudio();
+      syncAdhanButtonsUi();
+      setNote();
+    });
+    audio = element;
+    return element;
+  }
+
+  function stopAdhanAudio(): void {
+    releaseAdhanAudio();
     adhanPlaying = false;
     syncAdhanButtonsUi();
     setNote();
@@ -223,25 +248,21 @@ export function initPrayer(options: PrayerOptions): PrayerController {
   async function startAdhanAudio(noteMessage: string): Promise<boolean> {
     try {
       setError();
-      audio.currentTime = 0;
-      await audio.play();
+      const element = ensureAdhanAudio();
+      element.currentTime = 0;
+      await element.play();
       adhanPlaying = true;
       syncAdhanButtonsUi();
       setNote(noteMessage);
       return true;
     } catch (error) {
+      releaseAdhanAudio();
       adhanPlaying = false;
       syncAdhanButtonsUi();
       setError(errorText(error, "Audio adzan tidak dapat diputar."));
       return false;
     }
   }
-
-  audio.addEventListener("ended", () => {
-    adhanPlaying = false;
-    syncAdhanButtonsUi();
-    setNote();
-  });
 
   async function sendPrayerNotification(label: string): Promise<void> {
     try {
